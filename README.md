@@ -1,57 +1,24 @@
 # KantinPOS
 
-KantinPOS is a LAN-first, offline-capable military canteen POS and inventory foundation. One Windows server owns PostgreSQL in future phases; WPF clients communicate only with the ASP.NET Core API.
+KantinPOS is a LAN-first .NET 10 point-of-sale foundation for canteen operations. Phase 1 established the solution, Clean Architecture projects, ASP.NET Core server, WPF/MVVM client, payment abstractions, mock devices, health endpoint and CI. Phase 2 adds the persistent inventory core.
 
-## Architecture
-Clean Architecture projects: Domain, Application, Infrastructure, Contracts, Server, Client, and DeviceAdapters.
+## Implemented after Phase 2
 
-## Prerequisites
-Current stable .NET 10 SDK on Windows for full WPF build support.
-
-## Restore
-`dotnet restore KantinPOS.sln`
-
-## Build
-`dotnet build KantinPOS.sln --configuration Release --no-restore`
-
-## Test
-`dotnet test KantinPOS.sln --configuration Release --no-build`
-
-## Run Server
-`dotnet run --project src/KantinPOS.Server/KantinPOS.Server.csproj`
-
-## Run Client
-`dotnet run --project src/KantinPOS.Client/KantinPOS.Client.csproj` on Windows.
-
-## Development server URL
-Default URL is `http://localhost:5000`.
-
-## LAN configuration template
-`src/KantinPOS.Server/appsettings.LAN.template.json` documents binding to `http://0.0.0.0:5000` for deployment planning only.
-
-## Implemented in Phase 1
-- solution architecture
-- real MVVM navigation
-- health API
-- client server status check
-- payment abstractions
-- mock payment terminal
-- mock receipt printer
-- tests
-- CI
+- PostgreSQL persistence with EF Core `KantinPosDbContext`.
+- Categories, products, multiple product barcodes, inventory levels, stock movements, stock intakes and audit logs.
+- API contracts and HTTP endpoints for catalog, barcode lookup, inventory and stock intake.
+- WPF API client boundary and real product, inventory and stock intake view models.
+- Keyboard-wedge friendly barcode input normalization.
+- Periodic reconnect monitoring with cancellation and non-overlapping health checks.
+- Phase 1 technical debt repairs for mock payment terminal DI and invalid-default value objects.
 
 ## Not implemented yet
-- real PostgreSQL business schema
-- categories
-- products
-- product barcodes
-- real inventory
-- stock intake
-- sales
-- authentication
-- authorization
-- real payment terminal
-- fiscal receipt
 
-## Known limitations
-Phase 1 intentionally provides foundations and mocks only; no production payment, fiscal, product, stock, sales, or auth features are implemented.
+- POS sales checkout, cash sales and card sales workflow.
+- Authentication and authorization.
+- Advanced reports.
+- Real payment terminal, fiscal printer or vendor protocols.
+
+## Local database
+
+Copy `src/KantinPOS.Server/appsettings.Local.template.json` to a local ignored settings file or use environment variables/user secrets. Do not commit real passwords. Apply migrations with EF tooling before running database-backed endpoints.

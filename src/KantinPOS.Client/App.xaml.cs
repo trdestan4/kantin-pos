@@ -1,4 +1,6 @@
 using System.Windows;
+using KantinPOS.Client.Api;
+using KantinPOS.Client.Barcode;
 using KantinPOS.Client.Navigation;
 using KantinPOS.Client.Services;
 using KantinPOS.Client.ViewModels;
@@ -15,6 +17,11 @@ public partial class App : Application
         {
             var baseUrl = ctx.Configuration["KantinPOS:ServerBaseUrl"] ?? "http://localhost:5000";
             services.AddHttpClient<ServerConnectionStatusService>(c => c.BaseAddress = new Uri(baseUrl));
+            services.AddHttpClient<ICategoryApiClient, CategoryApiClient>(c => c.BaseAddress = new Uri(baseUrl));
+            services.AddHttpClient<IProductApiClient, ProductApiClient>(c => c.BaseAddress = new Uri(baseUrl));
+            services.AddHttpClient<IInventoryApiClient, InventoryApiClient>(c => c.BaseAddress = new Uri(baseUrl));
+            services.AddHttpClient<IStockIntakeApiClient, StockIntakeApiClient>(c => c.BaseAddress = new Uri(baseUrl));
+            services.AddSingleton<IBarcodeInputService, BarcodeInputService>();
             services.AddSingleton<INavigationService, NavigationService>();
             services.AddSingleton<MainViewModel>(); services.AddSingleton<DashboardViewModel>(); services.AddSingleton<PosViewModel>(); services.AddSingleton<ProductsViewModel>(); services.AddSingleton<InventoryViewModel>(); services.AddSingleton<StockIntakeViewModel>(); services.AddSingleton<ReportsViewModel>(); services.AddSingleton<SettingsViewModel>();
             services.AddSingleton<MainWindow>();
