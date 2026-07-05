@@ -1,0 +1,2 @@
+using System.Windows.Input;
+namespace KantinPOS.Client.Commands; public sealed class RelayCommand(Action<object?> execute, Predicate<object?>? canExecute=null) : ICommand { public event EventHandler? CanExecuteChanged; public bool CanExecute(object? p)=>canExecute?.Invoke(p)??true; public void Execute(object? p)=>execute(p); public void RaiseCanExecuteChanged()=>CanExecuteChanged?.Invoke(this,EventArgs.Empty); }
