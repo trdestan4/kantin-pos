@@ -1,0 +1,21 @@
+<UserControl x:Class="KantinPOS.Client.Views.InventoryView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <DockPanel Margin="16">
+        <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,8">
+            <TextBlock Text="Envanter" FontSize="24" FontWeight="Bold" Margin="0,0,16,0" />
+            <TextBox Width="260" Text="{Binding Search, UpdateSourceTrigger=PropertyChanged}" />
+            <Button Content="Yenile/Ara" Command="{Binding RefreshCommand}" Margin="8,0" />
+            <TextBlock Text="{Binding Error}" Foreground="DarkRed" VerticalAlignment="Center" />
+        </StackPanel>
+        <DataGrid ItemsSource="{Binding Items}" AutoGenerateColumns="False" IsReadOnly="True">
+            <DataGrid.Columns>
+                <DataGridTextColumn Header="Ürün" Binding="{Binding ProductName}" Width="2*" />
+                <DataGridTextColumn Header="SKU" Binding="{Binding Sku}" Width="*" />
+                <DataGridTextColumn Header="Birincil Barkod" Binding="{Binding PrimaryBarcode}" Width="*" />
+                <DataGridTextColumn Header="Miktar" Binding="{Binding Quantity}" Width="*" />
+                <DataGridTextColumn Header="Son Güncelleme" Binding="{Binding UpdatedAtUtc}" Width="*" />
+            </DataGrid.Columns>
+        </DataGrid>
+    </DockPanel>
+</UserControl>

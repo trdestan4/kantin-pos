@@ -5,7 +5,7 @@ public sealed record CreateCategoryRequest(string Name, string? Description);
 public sealed record UpdateCategoryRequest(string Name, string? Description, bool IsActive);
 public sealed record ProductBarcodeDto(Guid Id, string Barcode, bool IsPrimary, DateTimeOffset CreatedAtUtc);
 public sealed record ProductDto(Guid Id, Guid? CategoryId, string? CategoryName, string? Sku, string Name, string? Description, decimal PurchasePrice, decimal SalePrice, string Currency, decimal TaxRate, bool IsActive, bool AllowNegativeStock, decimal CurrentStock, string? PrimaryBarcode, IReadOnlyList<ProductBarcodeDto> Barcodes, DateTimeOffset CreatedAtUtc, DateTimeOffset UpdatedAtUtc);
-public sealed record ProductSummaryDto(Guid Id, string? Sku, string Name, decimal SalePrice, string Currency, bool IsActive, string? PrimaryBarcode, decimal CurrentStock);
+public sealed record ProductSummaryDto(Guid Id, Guid? CategoryId, string? CategoryName, string? Sku, string Name, decimal PurchasePrice, decimal SalePrice, string Currency, bool IsActive, string? PrimaryBarcode, decimal CurrentStock);
 public sealed record CreateProductRequest(Guid? CategoryId, string? Sku, string Name, string? Description, decimal PurchasePrice, decimal SalePrice, string Currency, decimal TaxRate, bool AllowNegativeStock);
 public sealed record UpdateProductRequest(Guid? CategoryId, string? Sku, string Name, string? Description, decimal PurchasePrice, decimal SalePrice, string Currency, decimal TaxRate, bool IsActive, bool AllowNegativeStock);
 public sealed record AddBarcodeRequest(string Barcode, bool IsPrimary);

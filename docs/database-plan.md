@@ -2,20 +2,19 @@
 
 KantinPOS Phase 2 uses PostgreSQL through `KantinPosDbContext`. The server owns all database access; WPF clients call HTTP APIs only.
 
-## Tables
+## Tables and relationships
 
-- `Categories`: active/inactive product grouping. `NormalizedName` has a unique filtered index for active categories.
-- `Products`: SKU, name, prices, currency, tax rate, active flag and negative-stock policy. SKU is unique when present.
-- `ProductBarcodes`: string barcodes with a unique `Barcode` index. Leading zeroes are preserved; values are never numeric.
-- `InventoryLevels`: one authoritative row per product, enforced by unique `ProductId`.
-- `StockMovements`: append-only stock journal with quantity before/after and source reference.
-- `StockIntakes` and `StockIntakeLines`: draft/confirmed/cancelled stock receiving documents. Lines are unique per product within an intake.
-- `AuditLogs`: append-only business audit events. Secrets and payment-sensitive data must not be stored here.
+- `Categories`: active/inactive product grouping. Active category normalized names are unique.
+- `Products`: optional `CategoryId` references `Categories.Id` with restrict delete behavior.
+- `ProductBarcodes`: `ProductId` references `Products.Id`; barcode is globally unique; a partial unique index enforces at most one primary barcode per product.
+- `InventoryLevels`: `ProductId` references `Products.Id` and is unique.
+- `StockMovements`: `ProductId` references `Products.Id` with restrict delete behavior so history is not casually removed.
+- `StockIntakes`: draft/confirmed/cancelled receiving documents.
+- `StockIntakeLines`: references both `StockIntakes.Id` and `Products.Id`; `(StockIntakeId, ProductId)` is unique.
+- `AuditLogs`: append-only business audit records with JSON details and no secrets.
 
-## Precision and timestamps
+Money columns use `numeric(18,2)`. Stock quantities use `numeric(18,3)`. Timestamps are UTC `DateTimeOffset` values.
 
-Money columns use `numeric(18,2)`. Stock quantities use `numeric(18,3)` to allow future weighted goods while still supporting piece-based canteen stock. Timestamps are UTC `DateTimeOffset` values.
+## Migration policy
 
-## Concurrency and migrations
-
-`InventoryLevels` maps PostgreSQL `xmin` as a row-version (`Version`). Stock confirmation runs inside a database transaction and writes stock movements and audit logs before commit. Production startup does not run destructive migrations automatically; operators apply migrations with `dotnet ef database update` using a local secret or environment-supplied connection string.
+EF tooling is pinned through the local dotnet tool manifest. Use `dotnet tool restore`, then `dotnet ef database update --project src/KantinPOS.Infrastructure --startup-project src/KantinPOS.Server`. Production startup does not run destructive migrations silently.

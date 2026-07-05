@@ -1,17 +1,50 @@
-name: Windows Build
+name: Build and Test
+
 on:
   push:
-    branches: [ main, codex/phase-1-foundation ]
+    branches: [ main, codex/phase-1-foundation, codex/ikinci-asama-icin-urun-ve-envanter-gelistirmeleri-ekle ]
   pull_request:
     branches: [ main ]
+
 jobs:
-  build:
+  windows-build:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: '10.0.x'
+      - run: dotnet tool restore
       - run: dotnet restore KantinPOS.sln
       - run: dotnet build KantinPOS.sln --configuration Release --no-restore
       - run: dotnet test KantinPOS.sln --configuration Release --no-build
+
+  postgres-integration:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_DB: kantinpos_tests
+          POSTGRES_USER: kantinpos_tests
+          POSTGRES_PASSWORD: kantinpos_tests
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U kantinpos_tests -d kantinpos_tests"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    env:
+      ConnectionStrings__KantinPosDatabase: Host=localhost;Port=5432;Database=kantinpos_tests;Username=kantinpos_tests;Password=kantinpos_tests
+      KANTINPOS_RUN_POSTGRES_TESTS: true
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - run: dotnet tool restore
+      - run: dotnet restore KantinPOS.sln
+      - run: dotnet build KantinPOS.sln --configuration Release --no-restore
+      - run: dotnet ef database update --project src/KantinPOS.Infrastructure --startup-project src/KantinPOS.Server
+      - run: dotnet test tests/KantinPOS.IntegrationTests/KantinPOS.IntegrationTests.csproj --configuration Release --no-build

@@ -1,6 +1,7 @@
 using System.Windows;
 using KantinPOS.Client.Api;
 using KantinPOS.Client.Barcode;
+using KantinPOS.Client.Infrastructure;
 using KantinPOS.Client.Navigation;
 using KantinPOS.Client.Services;
 using KantinPOS.Client.ViewModels;
@@ -22,6 +23,7 @@ public partial class App : Application
             services.AddHttpClient<IInventoryApiClient, InventoryApiClient>(c => c.BaseAddress = new Uri(baseUrl));
             services.AddHttpClient<IStockIntakeApiClient, StockIntakeApiClient>(c => c.BaseAddress = new Uri(baseUrl));
             services.AddSingleton<IBarcodeInputService, BarcodeInputService>();
+            services.AddSingleton<IUiDispatcher>(_ => new WpfUiDispatcher(Dispatcher));
             services.AddSingleton<INavigationService, NavigationService>();
             services.AddSingleton<MainViewModel>(); services.AddSingleton<DashboardViewModel>(); services.AddSingleton<PosViewModel>(); services.AddSingleton<ProductsViewModel>(); services.AddSingleton<InventoryViewModel>(); services.AddSingleton<StockIntakeViewModel>(); services.AddSingleton<ReportsViewModel>(); services.AddSingleton<SettingsViewModel>();
             services.AddSingleton<MainWindow>();
