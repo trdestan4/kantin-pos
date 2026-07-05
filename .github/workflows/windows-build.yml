@@ -1,0 +1,17 @@
+name: Windows Build
+on:
+  push:
+    branches: [ main, codex/phase-1-foundation ]
+  pull_request:
+    branches: [ main ]
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - run: dotnet restore KantinPOS.sln
+      - run: dotnet build KantinPOS.sln --configuration Release --no-restore
+      - run: dotnet test KantinPOS.sln --configuration Release --no-build

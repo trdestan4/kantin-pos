@@ -1,0 +1,13 @@
+# KantinPOS Agent Rules
+- Inspect repository before editing.
+- Preserve LAN-first architecture; WPF clients never connect directly to PostgreSQL.
+- Never expose secrets and never trust client financial totals.
+- Enforce authorization server-side in future auth phases.
+- Never use float/double for money.
+- Never silently delete completed sales.
+- Never fake external POS approval or invent vendor protocol.
+- Timeout is not automatic decline; unknown is not automatic decline.
+- Never blindly retry uncertain card payments; use idempotency for critical payment operations.
+- Use database transactions for sales and stock.
+- Keep business logic out of WPF code-behind.
+- Run build and tests honestly.

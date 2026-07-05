@@ -1,0 +1,1 @@
+<Project Sdk="Microsoft.NET.Sdk"><ItemGroup><ProjectReference Include="..\KantinPOS.Application\KantinPOS.Application.csproj" /><ProjectReference Include="..\KantinPOS.Domain\KantinPOS.Domain.csproj" /><PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="10.0.0" /></ItemGroup></Project>

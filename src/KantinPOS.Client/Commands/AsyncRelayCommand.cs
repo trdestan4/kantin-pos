@@ -1,0 +1,2 @@
+using System.Windows.Input;
+namespace KantinPOS.Client.Commands; public sealed class AsyncRelayCommand(Func<object?,Task> execute) : ICommand { private bool _running; public event EventHandler? CanExecuteChanged; public bool CanExecute(object? p)=>!_running; public async void Execute(object? p){ if(_running)return; try{_running=true;CanExecuteChanged?.Invoke(this,EventArgs.Empty); await execute(p);} finally{_running=false;CanExecuteChanged?.Invoke(this,EventArgs.Empty);} } }
