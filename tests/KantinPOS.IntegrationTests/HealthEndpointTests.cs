@@ -40,4 +40,24 @@ public sealed class HealthEndpointTests : IClassFixture<WebApplicationFactory<Pr
         Assert.Equal("NotReady", body!.Status);
         Assert.Equal("not-configured", body.Checks["database"]);
     }
+    [Fact]
+    public async Task Readiness_reports_not_ready_when_database_is_configured_but_unreachable()
+    {
+        var factory = _factory.WithWebHostBuilder(builder => builder.ConfigureAppConfiguration((_, config) =>
+        {
+            config.AddInMemoryCollection(new Dictionary<string, string?>
+            {
+                ["ConnectionStrings:KantinPosDatabase"] = "Host=127.0.0.1;Port=1;Database=missing;Username=missing;Password=missing;Timeout=1"
+            });
+        }));
+
+        var client = factory.CreateClient();
+        var response = await client.GetAsync("/health");
+        Assert.Equal(HttpStatusCode.ServiceUnavailable, response.StatusCode);
+        var body = await response.Content.ReadFromJsonAsync<HealthResponse>();
+        Assert.NotNull(body);
+        Assert.Equal("NotReady", body!.Status);
+        Assert.Equal("unreachable", body.Checks["database"]);
+    }
+
 }

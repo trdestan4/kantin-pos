@@ -1,9 +1,13 @@
+using KantinPOS.Infrastructure.Persistence;
+using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Migrations;
 
 #nullable disable
 
 namespace KantinPOS.Infrastructure.Persistence.Migrations;
 
+[DbContext(typeof(KantinPosDbContext))]
+[Migration("20260705000000_Phase2InventoryCore")]
 public partial class Phase2InventoryCore : Migration
 {
     protected override void Up(MigrationBuilder migrationBuilder)

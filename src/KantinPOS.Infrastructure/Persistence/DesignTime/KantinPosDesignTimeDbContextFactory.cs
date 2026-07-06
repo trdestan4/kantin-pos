@@ -8,7 +8,9 @@ public sealed class KantinPosDesignTimeDbContextFactory : IDesignTimeDbContextFa
     public KantinPosDbContext CreateDbContext(string[] args)
     {
         var connectionString = Environment.GetEnvironmentVariable("KANTINPOS_EF_CONNECTION")
-            ?? "Host=localhost;Port=5432;Database=kantinpos_design;Username=kantinpos;Password=LOCAL_SECRET";
+            ?? Environment.GetEnvironmentVariable("ConnectionStrings__KantinPosDatabase")
+            ?? throw new InvalidOperationException(
+                "Set KANTINPOS_EF_CONNECTION or ConnectionStrings__KantinPosDatabase before running EF Core design-time commands.");
 
         var options = new DbContextOptionsBuilder<KantinPosDbContext>()
             .UseNpgsql(connectionString)

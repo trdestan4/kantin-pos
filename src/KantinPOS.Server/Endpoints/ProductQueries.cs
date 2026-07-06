@@ -31,17 +31,4 @@ internal static class ProductQueries
             product.CreatedAtUtc,
             product.UpdatedAtUtc));
 
-    public static ProductSummaryDto ToSummary(Product product, decimal stock, string? categoryName)
-        => new(
-            product.Id,
-            product.CategoryId,
-            categoryName,
-            product.Sku,
-            product.Name,
-            product.PurchasePrice,
-            product.SalePrice,
-            product.Currency,
-            product.IsActive,
-            product.Barcodes.Where(barcode => barcode.IsPrimary).Select(barcode => barcode.Barcode).FirstOrDefault(),
-            stock);
 }

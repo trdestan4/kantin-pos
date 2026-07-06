@@ -17,13 +17,15 @@ public static class InventoryEndpoints
 
     private static async Task<PagedResult<InventoryItemDto>> ListAsync(
         string? search,
-        int page,
-        int pageSize,
+        int? page,
+        int? pageSize,
         KantinPosDbContext db,
         CancellationToken ct)
     {
-        page = page < 1 ? 1 : page;
-        pageSize = pageSize is < 1 or > 100 ? 25 : pageSize;
+        var effectivePage = page.GetValueOrDefault(1);
+        var effectivePageSize = pageSize.GetValueOrDefault(25);
+        effectivePage = effectivePage < 1 ? 1 : effectivePage;
+        effectivePageSize = effectivePageSize is < 1 or > 100 ? 25 : effectivePageSize;
         var query = db.Products.AsNoTracking();
 
         if (!string.IsNullOrWhiteSpace(search))
@@ -37,8 +39,8 @@ public static class InventoryEndpoints
         var total = await query.CountAsync(ct);
         var items = await query
             .OrderBy(product => product.Name)
-            .Skip((page - 1) * pageSize)
-            .Take(pageSize)
+            .Skip((effectivePage - 1) * effectivePageSize)
+            .Take(effectivePageSize)
             .Select(product => new InventoryItemDto(
                 product.Id,
                 product.Name,
@@ -48,7 +50,7 @@ public static class InventoryEndpoints
                 db.InventoryLevels.Where(inventory => inventory.ProductId == product.Id).Select(inventory => (DateTimeOffset?)inventory.UpdatedAtUtc).FirstOrDefault()))
             .ToListAsync(ct);
 
-        return new PagedResult<InventoryItemDto>(items, page, pageSize, total);
+        return new PagedResult<InventoryItemDto>(items, effectivePage, effectivePageSize, total);
     }
 
     private static async Task<IResult> GetAsync(Guid productId, KantinPosDbContext db, CancellationToken ct)

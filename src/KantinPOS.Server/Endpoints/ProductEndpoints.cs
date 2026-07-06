@@ -28,13 +28,15 @@ public static class ProductEndpoints
         string? search,
         bool? active,
         Guid? categoryId,
-        int page,
-        int pageSize,
+        int? page,
+        int? pageSize,
         KantinPosDbContext db,
         CancellationToken ct)
     {
-        page = page < 1 ? 1 : page;
-        pageSize = pageSize is < 1 or > 100 ? 25 : pageSize;
+        var effectivePage = page.GetValueOrDefault(1);
+        var effectivePageSize = pageSize.GetValueOrDefault(25);
+        effectivePage = effectivePage < 1 ? 1 : effectivePage;
+        effectivePageSize = effectivePageSize is < 1 or > 100 ? 25 : effectivePageSize;
         var query = db.Products.AsNoTracking().AsQueryable();
 
         if (!string.IsNullOrWhiteSpace(search))
@@ -59,15 +61,23 @@ public static class ProductEndpoints
         var total = await query.CountAsync(ct);
         var items = await query
             .OrderBy(product => product.Name)
-            .Skip((page - 1) * pageSize)
-            .Take(pageSize)
-            .Select(product => ProductQueries.ToSummary(
-                product,
-                db.InventoryLevels.Where(inventory => inventory.ProductId == product.Id).Select(inventory => inventory.Quantity).FirstOrDefault(),
-                db.Categories.Where(category => category.Id == product.CategoryId).Select(category => category.Name).FirstOrDefault()))
+            .Skip((effectivePage - 1) * effectivePageSize)
+            .Take(effectivePageSize)
+            .Select(product => new ProductSummaryDto(
+                product.Id,
+                product.CategoryId,
+                db.Categories.Where(category => category.Id == product.CategoryId).Select(category => category.Name).FirstOrDefault(),
+                product.Sku,
+                product.Name,
+                product.PurchasePrice,
+                product.SalePrice,
+                product.Currency,
+                product.IsActive,
+                db.ProductBarcodes.Where(barcode => barcode.ProductId == product.Id && barcode.IsPrimary).Select(barcode => barcode.Barcode).FirstOrDefault(),
+                db.InventoryLevels.Where(inventory => inventory.ProductId == product.Id).Select(inventory => inventory.Quantity).FirstOrDefault()))
             .ToListAsync(ct);
 
-        return new PagedResult<ProductSummaryDto>(items, page, pageSize, total);
+        return new PagedResult<ProductSummaryDto>(items, effectivePage, effectivePageSize, total);
     }
 
     private static async Task<IResult> GetAsync(Guid id, KantinPosDbContext db, CancellationToken ct)

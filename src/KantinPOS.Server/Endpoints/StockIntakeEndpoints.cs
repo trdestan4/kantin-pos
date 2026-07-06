@@ -75,11 +75,21 @@ public static class StockIntakeEndpoints
             return ApiResults.NotFound("StockIntakeNotFound", "Stock intake not found.");
         }
 
+        if (intake.Status != StockIntakeStatus.Draft)
+        {
+            return ApiResults.Conflict("StockIntakeNotDraft", "Stock intake is not Draft.");
+        }
+
+        if (intake.Lines.All(line => line.Id != lineId))
+        {
+            return ApiResults.NotFound("StockIntakeLineNotFound", "Stock intake line not found.");
+        }
+
         try
         {
             intake.SetLine(lineId, request.Quantity);
         }
-        catch (Exception ex) when (ex is InvalidOperationException or ArgumentOutOfRangeException)
+        catch (ArgumentOutOfRangeException ex)
         {
             return ApiResults.FromValidationException(ex);
         }
@@ -97,14 +107,17 @@ public static class StockIntakeEndpoints
             return ApiResults.NotFound("StockIntakeNotFound", "Stock intake not found.");
         }
 
-        try
+        if (intake.Status != StockIntakeStatus.Draft)
         {
-            intake.RemoveLine(lineId);
+            return ApiResults.Conflict("StockIntakeNotDraft", "Stock intake is not Draft.");
         }
-        catch (InvalidOperationException ex)
+
+        if (intake.Lines.All(line => line.Id != lineId))
         {
-            return ApiResults.FromValidationException(ex);
+            return ApiResults.NotFound("StockIntakeLineNotFound", "Stock intake line not found.");
         }
+
+        intake.RemoveLine(lineId);
 
         db.AuditLogs.Add(new AuditLog("StockIntakeLineRemoved", "StockIntakeLine", lineId, id, "{}", DateTimeOffset.UtcNow));
         await db.SaveChangesAsync(ct);
@@ -157,6 +170,12 @@ public static class StockIntakeEndpoints
 
     private static async Task<IResult> AddOrIncrementLineAsync(Guid id, Guid productId, decimal quantity, KantinPosDbContext db, CancellationToken ct)
     {
+        await using var tx = await db.Database.BeginTransactionAsync(ct);
+
+        await db.Database.ExecuteSqlInterpolatedAsync(
+            $"SELECT \"Id\" FROM \"StockIntakes\" WHERE \"Id\" = {id} FOR UPDATE",
+            ct);
+
         if (!await db.Products.AnyAsync(product => product.Id == productId && product.IsActive, ct))
         {
             return ApiResults.NotFound("ProductNotFound", "Active product not found.");
@@ -177,11 +196,18 @@ public static class StockIntakeEndpoints
             var details = JsonSerializer.Serialize(new { productId, quantityBefore = before, quantityAfter = line.Quantity });
             db.AuditLogs.Add(new AuditLog(action, "StockIntakeLine", line.Id, id, details, DateTimeOffset.UtcNow));
             await db.SaveChangesAsync(ct);
+            await tx.CommitAsync(ct);
             return Results.Ok(await ToIntakeAsync(db, id, ct));
         }
-        catch (Exception ex) when (ex is InvalidOperationException or ArgumentOutOfRangeException or DbUpdateException)
+        catch (Exception ex) when (ex is InvalidOperationException or ArgumentOutOfRangeException)
         {
+            await tx.RollbackAsync(ct);
             return ApiResults.FromValidationException(ex);
+        }
+        catch (DbUpdateException ex) when (ApiResults.IsUniqueViolation(ex))
+        {
+            await tx.RollbackAsync(ct);
+            return ApiResults.Conflict("StockIntakeLineConflict", "Stock intake line was changed concurrently; retry after reloading the draft.");
         }
     }
 

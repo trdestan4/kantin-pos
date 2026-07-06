@@ -37,6 +37,7 @@ jobs:
           --health-retries 5
     env:
       ConnectionStrings__KantinPosDatabase: Host=localhost;Port=5432;Database=kantinpos_tests;Username=kantinpos_tests;Password=kantinpos_tests
+      KANTINPOS_EF_CONNECTION: Host=localhost;Port=5432;Database=kantinpos_tests;Username=kantinpos_tests;Password=kantinpos_tests
       KANTINPOS_RUN_POSTGRES_TESTS: true
     steps:
       - uses: actions/checkout@v4
@@ -46,5 +47,6 @@ jobs:
       - run: dotnet tool restore
       - run: dotnet restore KantinPOS.sln
       - run: dotnet build KantinPOS.sln --configuration Release --no-restore
+      - run: dotnet ef migrations list --project src/KantinPOS.Infrastructure --startup-project src/KantinPOS.Server
       - run: dotnet ef database update --project src/KantinPOS.Infrastructure --startup-project src/KantinPOS.Server
       - run: dotnet test tests/KantinPOS.IntegrationTests/KantinPOS.IntegrationTests.csproj --configuration Release --no-build

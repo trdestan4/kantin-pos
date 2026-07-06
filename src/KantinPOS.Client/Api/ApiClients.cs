@@ -78,7 +78,7 @@ public sealed class ProductApiClient(HttpClient httpClient) : IProductApiClient
 {
     public Task<PagedResult<ProductSummaryDto>?> GetProductsAsync(string? search, bool? active, Guid? categoryId, CancellationToken cancellationToken)
         => httpClient.GetFromJsonAsync<PagedResult<ProductSummaryDto>>(
-            $"/api/products?search={Uri.EscapeDataString(search ?? string.Empty)}&active={active?.ToString() ?? string.Empty}&categoryId={categoryId?.ToString() ?? string.Empty}",
+            $"/api/products?search={Uri.EscapeDataString(search ?? string.Empty)}&active={active?.ToString() ?? string.Empty}&categoryId={categoryId?.ToString() ?? string.Empty}&page=1&pageSize=25",
             cancellationToken);
 
     public async Task<ProductDto> GetProductAsync(Guid id, CancellationToken cancellationToken)
@@ -103,7 +103,7 @@ public sealed class ProductApiClient(HttpClient httpClient) : IProductApiClient
 public sealed class InventoryApiClient(HttpClient httpClient) : IInventoryApiClient
 {
     public Task<PagedResult<InventoryItemDto>?> GetInventoryAsync(string? search, CancellationToken cancellationToken)
-        => httpClient.GetFromJsonAsync<PagedResult<InventoryItemDto>>($"/api/inventory?search={Uri.EscapeDataString(search ?? string.Empty)}", cancellationToken);
+        => httpClient.GetFromJsonAsync<PagedResult<InventoryItemDto>>($"/api/inventory?search={Uri.EscapeDataString(search ?? string.Empty)}&page=1&pageSize=25", cancellationToken);
 }
 
 public sealed class StockIntakeApiClient(HttpClient httpClient) : IStockIntakeApiClient
