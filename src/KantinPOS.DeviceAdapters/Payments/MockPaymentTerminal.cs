@@ -28,8 +28,7 @@ public sealed class MockPaymentTerminal : IPaymentTerminal
     }
     private static PaymentResult Unknown(PaymentAttemptId id) => new(id, PaymentState.Unknown, new Money(0m, "TRY"), null, null, "Attempt is unknown to mock terminal.");
 }
-public sealed class MockPaymentTerminalFactory : IPaymentTerminalFactory
+public sealed class MockPaymentTerminalFactory(MockPaymentTerminal terminal) : IPaymentTerminalFactory
 {
-    private readonly MockPaymentTerminal _terminal = new();
-    public IPaymentTerminal Create(string terminalId) => _terminal;
+    public IPaymentTerminal Create(string terminalId) => terminal;
 }

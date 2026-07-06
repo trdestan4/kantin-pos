@@ -1,57 +1,90 @@
 # KantinPOS
 
-KantinPOS is a LAN-first, offline-capable military canteen POS and inventory foundation. One Windows server owns PostgreSQL in future phases; WPF clients communicate only with the ASP.NET Core API.
+KantinPOS is a LAN-first .NET 10 canteen POS foundation. The server is authoritative, WPF clients communicate over HTTP, and PostgreSQL credentials remain on the server.
 
 ## Architecture
-Clean Architecture projects: Domain, Application, Infrastructure, Contracts, Server, Client, and DeviceAdapters.
+
+- `KantinPOS.Domain`: money, payment value objects, catalog, inventory, stock intake and audit entities.
+- `KantinPOS.Application`: application ports.
+- `KantinPOS.Infrastructure`: EF Core/Npgsql persistence and migrations.
+- `KantinPOS.Contracts`: DTOs shared by server and client.
+- `KantinPOS.Server`: ASP.NET Core API.
+- `KantinPOS.Client`: WPF/MVVM client with typed API clients.
+- `KantinPOS.DeviceAdapters`: mock payment terminal and receipt printer adapters.
 
 ## Prerequisites
-Current stable .NET 10 SDK on Windows for full WPF build support.
 
-## Restore
-`dotnet restore KantinPOS.sln`
+- .NET 10 SDK
+- PostgreSQL 17+ for database-backed development/tests
+- Windows for running the WPF client
 
-## Build
-`dotnet build KantinPOS.sln --configuration Release --no-restore`
+## Restore, build and test
 
-## Test
-`dotnet test KantinPOS.sln --configuration Release --no-build`
+```bash
+dotnet tool restore
+dotnet restore KantinPOS.sln
+dotnet build KantinPOS.sln --configuration Release --no-restore
+dotnet test KantinPOS.sln --configuration Release --no-build
+```
 
-## Run Server
-`dotnet run --project src/KantinPOS.Server/KantinPOS.Server.csproj`
+## PostgreSQL setup
 
-## Run Client
-`dotnet run --project src/KantinPOS.Client/KantinPOS.Client.csproj` on Windows.
+Use local secrets, environment variables, or an untracked settings file for:
 
-## Development server URL
-Default URL is `http://localhost:5000`.
+```json
+{
+  "ConnectionStrings": {
+    "KantinPosDatabase": "Host=localhost;Port=5432;Database=kantinpos;Username=kantinpos;Password=LOCAL_SECRET"
+  }
+}
+```
 
-## LAN configuration template
-`src/KantinPOS.Server/appsettings.LAN.template.json` documents binding to `http://0.0.0.0:5000` for deployment planning only.
+Do not commit real passwords. A safe template is in `src/KantinPOS.Server/appsettings.Local.template.json`.
 
-## Implemented in Phase 1
-- solution architecture
-- real MVVM navigation
-- health API
-- client server status check
-- payment abstractions
-- mock payment terminal
-- mock receipt printer
-- tests
-- CI
+Apply migrations:
+
+```bash
+dotnet ef database update --project src/KantinPOS.Infrastructure --startup-project src/KantinPOS.Server
+```
+
+Run the server:
+
+```bash
+dotnet run --project src/KantinPOS.Server
+```
+
+Run the WPF client on Windows:
+
+```bash
+dotnet run --project src/KantinPOS.Client
+```
+
+## Health endpoints
+
+- `/health/live`: API process liveness; does not require database connectivity.
+- `/health` and `/health/ready`: readiness; reports `503` when the database is not configured or unreachable.
+
+## CI
+
+The workflow keeps a Windows build/test job and adds a PostgreSQL-backed Ubuntu integration job with a service container and test-only credentials.
+
+## Implemented in Phase 2
+
+- PostgreSQL EF Core persistence for catalog, barcodes, inventory, stock intakes, stock movements and audit logs.
+- DTO-based category, product, barcode, inventory and stock-intake APIs.
+- WPF Products, Inventory and Stock Intake visual pages.
+- Barcode-first stock intake with repeated-scan increment behavior.
+- Mock payment terminal DI singleton repair.
+- Periodic reconnect monitoring with UI-thread-safe status updates.
 
 ## Not implemented yet
-- real PostgreSQL business schema
-- categories
-- products
-- product barcodes
-- real inventory
-- stock intake
-- sales
-- authentication
-- authorization
-- real payment terminal
-- fiscal receipt
+
+- POS sales checkout.
+- Cash/card sales workflow.
+- Authentication and authorization.
+- Advanced reports.
+- Real payment terminal, fiscal printer or vendor protocols.
 
 ## Known limitations
-Phase 1 intentionally provides foundations and mocks only; no production payment, fiscal, product, stock, sales, or auth features are implemented.
+
+This branch is Phase 2 only. Production deployment still requires operator-managed PostgreSQL backup/restore, authentication/authorization in a future phase, and real vendor protocol integrations in later phases.
